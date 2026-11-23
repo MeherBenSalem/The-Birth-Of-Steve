@@ -5,7 +5,7 @@ import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 /**
- * Rewrites the JSON that shared/ authors in the 26.1.2 shape into the shape
+ * Rewrites the JSON that shared/ authors in the pre-26.3 (26.2) shape into the shape
  * Minecraft 26.3 reads, on the way into the jar. Applied by
  * multiloader-common.gradle's processResources through the two filters below,
  * the same way 1.20.1's build relocates its plural data-pack directories:

@@ -2,16 +2,20 @@
  * Publish loader jars to Modrinth and CurseForge from this machine.
  *
  * Modrinth: one listed version per jar (never multiple files on one version).
- * version_number: {mod}+mc{minecraft}+{loader}  e.g. 0.6.0+mc26.1.2+fabric
+ * version_number: {mod}+mc{minecraft}+{loader}  e.g. 1.0.2+mc26.2+fabric
  *
  * CurseForge: one file upload per jar (unchanged).
  *
  * Usage:
- *   gradlew.bat collectJars
+ *   gradlew.bat buildAll        (copies the 8 loader jars into releases/)
  *   # load MODRINTH_TOKEN, CURSEFORGE_TOKEN from Desktop\local.env or env
- *   node tools/publish-local.mjs . 0.6.0
+ *   node tools/publish-local.mjs . 1.0.2
  *
- * CI sets JAR_LIST (newline-separated paths) instead of reading build/libs.
+ * CI sets JAR_LIST (newline-separated paths) instead of reading releases/.
+ * Fabric jars declare Fabric API as a required dependency on both sites.
+ *
+ * --dry-run prints what each jar would be uploaded as (loader, Minecraft version, Modrinth version number,
+ * dependencies) without tokens or any network call; CI and the Publish workflow use it to prove the jar names parse.
  */
 import fs from 'fs';
 import path from 'path';
@@ -19,8 +23,9 @@ import path from 'path';
 const repo = path.resolve(process.argv[2] || '.');
 const version = process.argv[3];
 const modrinthOnly = process.argv.includes('--modrinth-only');
+const dryRun = process.argv.includes('--dry-run');
 if (!version) {
-  console.error('Usage: node tools/publish-local.mjs <repo> <version> [--modrinth-only]');
+  console.error('Usage: node tools/publish-local.mjs <repo> <version> [--modrinth-only] [--dry-run]');
   process.exit(1);
 }
 
@@ -47,6 +52,15 @@ function mcOf(jar) {
   const match = path.basename(jar).match(/tbos-\w+-([\d.]+)-/);
   if (!match) throw new Error('Could not parse Minecraft version from ' + jar);
   return match[1];
+}
+
+// Fabric jars need Fabric API: Modrinth project P7dR8mSH, CurseForge slug fabric-api.
+function modrinthDependencies(loader) {
+  return loader === 'fabric' ? [{ project_id: 'P7dR8mSH', dependency_type: 'required' }] : [];
+}
+
+function curseForgeRelations(loader) {
+  return loader === 'fabric' ? { projects: [{ slug: 'fabric-api', type: 'requiredDependency' }] } : undefined;
 }
 
 function modrinthVersionNumber(mcVersion, loader) {
@@ -93,7 +107,7 @@ async function publishModrinth(jar, mcVersion, loader) {
     name: modrinthVersionName(mcVersion, loader),
     version_number: modrinthVersionNumber(mcVersion, loader),
     changelog,
-    dependencies: [],
+    dependencies: modrinthDependencies(loader),
     game_versions: [mcVersion],
     version_type: 'release',
     loaders: [loader],
@@ -130,6 +144,8 @@ async function publishCurseForge(jar, cfVersions, mcVersion, loader) {
     gameVersions: curseForgeGameVersions(cfVersions, mcVersion, loader),
     releaseType: 'release',
   };
+  const relations = curseForgeRelations(loader);
+  if (relations) meta.relations = relations;
   const form = new FormData();
   form.append('metadata', JSON.stringify(meta));
   form.append('file', new Blob([fs.readFileSync(jar)]), path.basename(jar));
@@ -156,7 +172,7 @@ function discoverJars() {
   if (process.env.JAR_LIST) {
     return process.env.JAR_LIST.split(/\n/).map((s) => s.trim()).filter(Boolean);
   }
-  const jarDir = path.join(repo, 'build', 'libs');
+  const jarDir = path.join(repo, 'releases');
   return fs
     .readdirSync(jarDir)
     .filter((name) => name.endsWith('.jar') && name.includes(`-${version}.jar`))
@@ -164,12 +180,23 @@ function discoverJars() {
     .sort();
 }
 
+const jars = discoverJars();
+if (!jars.length) throw new Error(`No ${version} jars to publish`);
+
+if (dryRun) {
+  for (const jar of jars) {
+    const mcVersion = mcOf(jar);
+    const loader = loaderOf(jar);
+    const deps = modrinthDependencies(loader).map((d) => d.project_id).join(',') || 'none';
+    console.log(`${path.basename(jar)} -> loader=${loader} minecraft=${mcVersion} modrinth=${modrinthVersionNumber(mcVersion, loader)} deps=${deps}`);
+  }
+  console.log(`\nDry run: ${jars.length} jar(s) for Modrinth ${modrinthId}${modrinthOnly ? '' : ` and CurseForge ${curseforgeId}`}; nothing uploaded.`);
+  process.exit(0);
+}
+
 if (!process.env.MODRINTH_TOKEN || !process.env.CURSEFORGE_TOKEN) {
   throw new Error('Set MODRINTH_TOKEN and CURSEFORGE_TOKEN before publishing');
 }
-
-const jars = discoverJars();
-if (!jars.length) throw new Error(`No ${version} jars to publish`);
 
 const cfVersions = modrinthOnly ? null : await fetchCurseForgeVersions();
 for (const jar of jars) {

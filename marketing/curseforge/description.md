@@ -159,11 +159,10 @@ Floor bosses drop **Relics**: swords, axes, bows, crossbows and armor with a rar
 | --- | --- | --- | --- |
 | 1.20.1 | Fabric, Forge | 17+ | Fabric API (on Fabric) |
 | 1.21.1 | Fabric, NeoForge | 21+ | Fabric API (on Fabric) |
-| 26.1.2 | Fabric, NeoForge | 25+ | Fabric API (on Fabric) |
 | 26.2 | Fabric, NeoForge | 25+ | Fabric API (on Fabric) |
 | 26.3 | Fabric, NeoForge | 25+ | Fabric API (on Fabric) |
 
-- Download the file with your loader and Minecraft version in its name, for example `tbos-fabric-26.1.2-1.0.0.jar` or `tbos-forge-1.20.1-1.0.0.jar`.
+- Download the file with your loader and Minecraft version in its name, for example `tbos-fabric-26.2-1.0.0.jar` or `tbos-forge-1.20.1-1.0.0.jar`.
 - Install it on **both the server and every client**, at the same version.
 - Updating from The Birth of Steve keeps your worlds: the mod id is still `tbos`.
 - This is a mod. It does not work as a Paper, Spigot or Folia plugin.

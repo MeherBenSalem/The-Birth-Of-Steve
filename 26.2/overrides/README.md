@@ -14,10 +14,10 @@ class. A file with no shared twin is simply added.
 Use this for the handful of things 26.2 genuinely has to do differently — a mixin
 whose target signature moved, an access transformer entry, a changed vanilla API
 call — not as a place to fork the mod. Anything that is *not* version-specific
-belongs in `shared/`, where both targets pick it up.
+belongs in `shared/`, where every target picks it up.
 
 Check what is in effect:
 
 ```bash
-gradlew.bat -p 26.2 sourceOverrides
+cd 26.2 && gradlew.bat :common:sourceOverrides
 ```

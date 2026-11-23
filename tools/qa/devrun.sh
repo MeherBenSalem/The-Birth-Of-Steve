@@ -19,7 +19,7 @@ JAVA_HOME=${QA_JAVA_HOME:-$default_java}
 export JAVA_HOME
 case "$1" in
   start-server)
-    # 1.20.1 carries its own wrapper; the rest build through the root one with -p.
+    # Every workspace carries its own wrapper (the root one is only the aggregator).
     if [ -x "$ROOT/$2/gradlew" ]; then GW=(./gradlew); else GW=("$ROOT/gradlew" -p .); fi
     cd "$ROOT/$2" && nohup "${GW[@]}" ":$3:runServer" --no-daemon > "$LOGS/$3-server.log" 2>&1 &
     ;;

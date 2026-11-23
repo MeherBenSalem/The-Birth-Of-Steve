@@ -180,7 +180,7 @@ jar {
 // ---------------------------------------------------------------------------
 // 26.3 JSON shapes
 // ---------------------------------------------------------------------------
-// shared/ authors its data pack in the 26.1.2 shape. 26.3 changed loot-table
+// shared/ authors its data pack in the pre-26.3 shape that 26.2 reads. 26.3 changed loot-table
 // and predicate syntax (a condition list became one `condition` object, a
 // function list became one `modifier`, `rolls` became an int provider) and
 // replaced block-model `shade` with `shade_direction_override`. Those are

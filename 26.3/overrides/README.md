@@ -1,7 +1,7 @@
 # Overrides for Minecraft 26.3
 
-The mod's source lives once in [`shared/`](../../shared), written against
-Minecraft 26.1.2. Anything placed here at
+The mod's source lives once in [`shared/`](../../shared), which 26.2 builds
+with only its two compat seams overridden. Anything placed here at
 
 ```
 overrides/<module>/src/main/<java|resources>/<same path as in shared/>
@@ -19,7 +19,7 @@ of these files in `shared/`, make the same change here.
 Check what is in effect:
 
 ```bash
-gradlew.bat -p 26.3 :common:sourceOverrides
+cd 26.3 && gradlew.bat :common:sourceOverrides
 ```
 
 ## What is overridden and why
@@ -48,20 +48,20 @@ rewritten by the same step.
 ## Build notes
 
 - Loom is pinned to **1.17.21**, not 1.18.x. Loom 1.18+ declares Gradle plugin
-  API 9.7 (1.19.x declares 9.8) and will not resolve on the repository's Gradle
-  9.5.0 root wrapper, which drives every version build and the composite.
+  API 9.7 (1.19.x declares 9.8) and will not resolve on Gradle 9.5.0, which this
+  workspace's own wrapper (`26.3/gradlew`) runs, as the old root composite did.
   1.17.21 was published the same day as 1.18.1 as the 1.17 line's 26.3
   maintenance release, and it builds, runs and passes the GameTest suite on 26.3.
-  To move to Loom 1.18+, bump the **root** wrapper to Gradle ≥ 9.7 and re-verify
-  every version. A separate wrapper only for 26.3 would not help: the root
-  composite still runs every included build on the root Gradle.
+  To move to Loom 1.18+, bump `26.3/gradle/wrapper` to Gradle ≥ 9.7 and re-verify
+  26.3. The root build only starts each workspace's own wrapper, so the other
+  versions keep theirs.
 - ModDevGradle 2.0.148, NeoForge 26.3.0.97, NeoForm 26.3-1, Fabric Loader 0.19.5,
   Fabric API 0.165.0+26.3, Java 25.
-- Gates: `-p 26.3 build`, `:neoforge:runGameTestServer` and
+- Gates: `build`, `:neoforge:runGameTestServer` and
   `:fabric:runGameTestServer` each pass all 62 required tests: 61 `tbos` tests
   plus vanilla's `always_pass`.
 
-## 26.3 API cheat-sheet (26.1.2 / 26.2 → 26.3)
+## 26.3 API cheat-sheet (26.2 → 26.3)
 
 Read straight from the decompiled 26.3 sources (NeoForm `vanilla-26.3-1-sources.jar`,
 in `26.3/common/build/moddev/artifacts/` after a first build), diffed against 26.2.
