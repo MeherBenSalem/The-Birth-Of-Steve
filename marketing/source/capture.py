@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Captures the listing screenshots in marketing/images/screenshots/ from a live 26.1.2 Fabric dev server and client.
+"""Captures the listing screenshots in marketing/images/screenshots/ from a live 26.2 Fabric dev server and client.
 
 Start them first (see marketing/README.md):
-  tools/qa/prepare_runs.sh 26.1.2 fabric <options.txt>     # GUI scale 3, menu blur 0, no tutorial
+  tools/qa/prepare_runs.sh 26.2 fabric <options.txt>     # GUI scale 3, menu blur 0, no tutorial
   Xvfb :1 -screen 0 1920x1080x24 &
-  QA_LOGS=/tmp/tbos-shots tools/qa/devrun.sh start-server 26.1.2 fabric
-  QA_LOGS=/tmp/tbos-shots tools/qa/devrun.sh start-client 26.1.2 fabric
+  QA_LOGS=/tmp/tbos-shots tools/qa/devrun.sh start-server 26.2 fabric
+  QA_LOGS=/tmp/tbos-shots tools/qa/devrun.sh start-client 26.2 fabric
 then run the steps in order (each name is one step; no names runs them all):
   python3 marketing/source/capture.py [step...]
     setup insights attunement begin clear-rooms boss memory-draft defeat remember weekly codex relics recollection

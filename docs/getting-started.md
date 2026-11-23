@@ -5,11 +5,11 @@ Steve*). You do not need commands or cheats to begin the adventure.
 
 ## Install and launch
 
-1. Install **Minecraft Java Edition 1.20.1, 1.21.1, 26.1.2, 26.2 or 26.3** and a
+1. Install **Minecraft Java Edition 1.20.1, 1.21.1, 26.2 or 26.3** and a
    loader for that version: **Forge** or Fabric on 1.20.1, **NeoForge** or Fabric on
    the others.
 2. Put the JAR matching **both** your Minecraft version and your loader in the
-   instance's `mods` folder, for example `tbos-neoforge-26.1.2-<version>.jar` or
+   instance's `mods` folder, for example `tbos-neoforge-26.2-<version>.jar` or
    `tbos-fabric-1.21.1-<version>.jar`. The jar refuses to load on the wrong
    Minecraft version rather than misbehaving, so if the game reports a version
    mismatch you have the other one.

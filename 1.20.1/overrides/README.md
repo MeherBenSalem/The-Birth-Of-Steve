@@ -2,7 +2,7 @@
 
 This tree contains only the source and resource deltas needed to compile and run
 the shared mod on Minecraft 1.20.1. A matching path replaces the shared copy for
-this target; `gradlew.bat -p 1.20.1 :common:sourceOverrides` lists the active
+this target; `gradlew.bat :common:sourceOverrides` in `1.20.1/` lists the active
 shadow set.
 
 This is the only target that ships **Forge** rather than NeoForge, so the module
@@ -60,7 +60,7 @@ A file whose *body* differs on 1.20.1 still belongs here, at its shared
 
 ## GameTests
 
-`gradlew.bat -p 1.20.1 :fabric:runGameTestServer` is this target's test gate and
+`gradlew.bat :fabric:runGameTestServer` (in `1.20.1/`) is this target's test gate and
 runs all 66 shared tests green (60 dungeon and campaign tests plus the six 1.0
 `RpgGameTests`). The root `gameTest` task routes 1.20.1 there.
 
@@ -79,7 +79,7 @@ class-name prefix.
 
 ## Build
 
-`gradlew.bat -p 1.20.1 build` builds this target alone. Note that
+`gradlew.bat build` in `1.20.1/` (or `gradlew.bat build1201` at the root) builds this target alone. Note that
 `processResources` relocates directories and Gradle's incremental copy leaves the
 previous layout behind when those rules change — if a jar ever shows both
 `recipe/` and `recipes/`, run `clean`.

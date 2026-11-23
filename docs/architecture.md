@@ -2,31 +2,34 @@
 
 ## Repository layout
 
-The mod is written once and shipped for two loaders across three Minecraft
-versions.
+The mod is written once and shipped as the NightBeam convention's 8 jars: Fabric
+and Forge on Minecraft 1.20.1, Fabric and NeoForge on 1.21.1, 26.2 and 26.3.
 
 ```
 shared/                 the mod: mod.properties plus common/, fabric/, neoforge/
-1.21.1/                 Java 21 target: build scripts, build-logic, overrides/
-26.1.2/                 one Minecraft target: build scripts, build-logic, overrides/
-26.2/                   another target, same shape
-26.3/                   another target; see 26.3/overrides/README.md for its API cheat-sheet
-settings.gradle         the composite that includes every version folder
+1.20.1/                 Fabric + Forge target (Java 17 bytecode): build scripts, build-logic, overrides/
+1.21.1/                 Fabric + NeoForge target (Java 21), same shape
+26.2/                   Fabric + NeoForge target (Java 25), same shape
+26.3/                   Fabric + NeoForge target (Java 25); see 26.3/overrides/README.md for its API cheat-sheet
+build.gradle            the root aggregator: buildAll, dist, gameTest, checkVersions, syncVersion
 ```
 
 `shared/` is the only place mod code lives. Each version folder is a **complete,
-independent Gradle build** with its own Loom and ModDevGradle versions, so a new
-Minecraft target can move its loader plugins without disturbing the others. The
-root build is a composite that fans `build` out to all of them; `gradlew -p 1.21.1
-<task>` (or either 26.x target) drives one target directly.
+independent Gradle build** with its own wrapper and its own Loom and ModDevGradle
+versions, so a target can move its loader plugins or its Gradle without disturbing
+the others. The root build only starts each workspace's own wrapper: `gradlew
+buildAll` builds all four and copies the 8 loader jars into `releases/`, and
+`gradlew build262` (keys `1201`, `1211`, `262`, `263`) or `gradlew <task>` inside a
+version folder drives one target directly.
 
 Mod identity (`version`, `group`, `mod_id`, description) is declared once in
 `shared/mod.properties`; only Minecraft and loader versions live in
 `<version>/gradle.properties`. Neither can drift.
 
-The Java toolchain is target-local too: `1.21.1/` compiles and runs on Java 21,
-while `26.1.2/`, `26.2/` and `26.3/` remain on Java 25. This keeps the old baseline's
-toolchain from leaking into the 1.21.1 loader builds.
+The Java toolchain is target-local too: `1.20.1/` compiles for Java 17, `1.21.1/`
+for Java 21, while `26.2/` and `26.3/` are on Java 25 (the root build and CI run every
+target's Gradle on Java 25). This keeps the newer toolchain from leaking into the older loader
+builds.
 
 ### Overrides
 
@@ -35,7 +38,8 @@ its `shared/` twin for that Minecraft version only. `multiloader-common.gradle`
 excludes the shadowed shared copy from compilation, javadoc, the sources jar and
 resource processing — including in the loader projects, which compile `:common`'s
 source directories directly — so a duplicate class is impossible.
-`gradlew -p <version> sourceOverrides` prints what is currently in effect.
+`gradlew :common:sourceOverrides` inside a version folder (or `gradlew sourceOverrides`
+at the root, for all four) prints what is currently in effect.
 
 Minecraft 1.21.1 predates the data-driven `TEST_FUNCTION` registry used by the
 26.x targets. Its target-local Fabric and NeoForge bridges register the unchanged
