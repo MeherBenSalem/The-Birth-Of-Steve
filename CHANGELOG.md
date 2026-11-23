@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changes
+
+- Supported versions are now 1.20.1 (Fabric, Forge), 1.21.1, 26.2 and 26.3 (Fabric,
+  NeoForge). There is no 26.1.2 build any more; use the 26.2 jar.
+- The 1.21.1 jars only accept Minecraft 1.21.1, and Fabric jars name their exact
+  Minecraft version.
+
 ## 1.0.2
 
 ### Fixes
