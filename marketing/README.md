@@ -1,15 +1,13 @@
 # Marketing assets: 1.0 "Remember or Forget"
 
-Listing copy and artwork for CurseForge and Modrinth. Nothing here ships in the mod JARs.
+Listing copy and artwork for CurseForge (NightBeam publishes to CurseForge only). Nothing here ships in the mod JARs.
 
 ## Listing
 
 | File | Use |
 | --- | --- |
-| [`curseforge/description.md`](curseforge/description.md) | Full project description (Markdown; also works on Modrinth) |
+| [`curseforge/description.md`](curseforge/description.md) | Full project description (Markdown) |
 | [`curseforge/summary.txt`](curseforge/summary.txt) | Short project summary (228 characters) |
-| [`modrinth/description.md`](modrinth/description.md) | The Modrinth description, made from the CurseForge copy by `python3 tools/make_modrinth_md.py .` (the screenshots go in the project's Gallery tab instead) |
-| [`modrinth/summary.txt`](modrinth/summary.txt) | The Modrinth summary (the same text). The Publish workflow's `update_listing` option sends both to Modrinth |
 | [`../patchnotes/1.0.0.md`](../patchnotes/1.0.0.md) | File changelog for 1.0.0 |
 
 Image links in the description point at `raw.githubusercontent.com/MeherBenSalem/The-Birth-Of-Steve/main/marketing/images/...`, so they work once this folder is on `main`. To host on CurseForge instead, upload the images to the project gallery and replace each URL.
@@ -19,7 +17,7 @@ Image links in the description point at `raw.githubusercontent.com/MeherBenSalem
 The supported versions are the NightBeam convention's 8 targets: 1.20.1 (Fabric, Forge) and 1.21.1, 26.2, 26.3 (Fabric, NeoForge). They are listed in exactly two places:
 
 1. `VERSIONS` at the top of [`source/render.cjs`](source/render.cjs). Add one line, for example `{ minecraft: '26.4', loaders: ['Fabric', 'NeoForge'] },`. The banner's loader pills and version line are built from it. Then rerun the script for `banner`.
-2. The table under **Downloads & Compatibility** in `curseforge/description.md`. Add one row, then run `python3 tools/make_modrinth_md.py .` to refresh the Modrinth copy.
+2. The table under **Downloads & Compatibility** in `curseforge/description.md`. Add one row.
 
 No other copy or artwork names a Minecraft version. A new release name or number goes in `RELEASE` in `render.cjs` and in the first lines of the description.
 

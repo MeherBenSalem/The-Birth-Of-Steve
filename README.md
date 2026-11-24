@@ -99,14 +99,15 @@ for the full layout.
 ## Releasing
 
 CI (`.github/workflows/ci.yml`) builds all 8 jars and runs every workspace's
-GameTests on each push to `main` that touches the build. Publishing to Modrinth and
-CurseForge is `.github/workflows/publish.yml`, run by hand (`version`, `dry_run`) or
+GameTests on each push to `main` that touches the build. Publishing to CurseForge
+(CurseForge only; the existing Modrinth project stays up as it is but gets no new
+versions) is `.github/workflows/publish.yml`, run by hand (`version`, `dry_run`) or
 by a `v*.*.*` tag; it never runs on a plain push. It refuses a second release of the
 mod on the same day (Africa/Tunis), takes the jars from `releases/`, the GitHub
 Release or a build from source, and fails unless exactly the 8 jars are found. It
-needs the secrets `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN`, `CURSEFORGE_API_KEY` and the
-variables `MODRINTH_ID`, `CURSEFORGE_ID` (it falls back to this project's IDs when
-the variables are unset). `tools/publish-local.mjs` is the upload script it runs.
+needs the secrets `CURSEFORGE_TOKEN` (upload) and `CURSEFORGE_API_KEY` (Core API,
+for the same-day guard) and the variable `CURSEFORGE_ID` (it falls back to this
+project's ID when the variable is unset). `tools/publish-local.mjs` is the upload script it runs.
 
 ### Tools
 
@@ -116,7 +117,6 @@ the variables are unset). `tools/publish-local.mjs` is the upload script it runs
   logo; `sounds.py` synthesises the 27 sound effects. Each documents how to run it.
 - `tools/qa/`: dev server and QA client control for in-game checks and the listing
   captures (RCON, xdotool and Xvfb).
-- `tools/make_modrinth_md.py`: makes `marketing/modrinth/` from the CurseForge copy.
 
 ## License
 
