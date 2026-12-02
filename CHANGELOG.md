@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 1.0.3
+
+### Fixes
+
+- **The Fabric 1.20.1 and 1.21.1 versions no longer crash at launch.** The game
+  stopped while loading with a mixin error ending in "No refMap loaded", because the
+  Fabric jar never told the game where to find the mod's name mappings. The mappings
+  are now named, so the mod loads on Fabric again. Forge, NeoForge and the 26.x
+  versions were not affected.
 
 ### Changes
 

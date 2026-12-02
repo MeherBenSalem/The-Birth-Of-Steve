@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.nightbeam.tbos.fabric.mixin",
+  "refmap": "tbos.refmap.json",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "BlockItemMixin",
