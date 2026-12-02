@@ -94,6 +94,42 @@ jobs:
           path: ci-jars/*.jar
           if-no-files-found: error
 
+  # Fabric launch test. GameTests run in the dev environment, where Minecraft keeps its Mojang names, so a Fabric
+  # jar with no mixin refmap passes them and still crashes for players with "No refMap loaded" (1.0.2 on 1.20.1
+  # and 1.21.1). This checks every built Fabric jar's refmap and starts a real Fabric server with it.
+  fabric-launch:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ["1.20.1", "1.21.1", "26.2", "26.3"]
+    name: fabric launch (${{ matrix.minecraft }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            25
+            21
+      - uses: actions/download-artifact@v4
+        with:
+          name: tbos-jars
+          path: ci-jars
+      - name: Check the refmap and launch a Fabric server with the jar
+        shell: bash
+        env:
+          MC: ${{ matrix.minecraft }}
+        run: |
+          set -euo pipefail
+          loader="$(sed -n 's/^fabric_loader_version=//p' "$MC/gradle.properties")"
+          api="$(sed -n 's/^fabric_version=//p' "$MC/gradle.properties")"
+          java="$JAVA_HOME_21_X64/bin/java"
+          if [[ "$MC" == 26.* ]]; then java="$JAVA_HOME_25_X64/bin/java"; fi
+          jar="$(ls ci-jars/tbos-fabric-"$MC"-*.jar)"
+          python3 scripts/fabric_launch_smoke.py --jar "$jar" --minecraft "$MC" --loader "$loader" --fabric-api "$api" --java "$java"
+
   # The GameTest suite is the real regression gate (it was build.yml's). The test functions and their datapack
   # instances are common code, so one loader per Minecraft version covers both jars.
   gametest:
