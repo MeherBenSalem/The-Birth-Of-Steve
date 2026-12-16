@@ -15,6 +15,8 @@ import net.minecraft.core.particles.ParticleTypes;
 public final class MemoryClient {
     public static MemoryBuild build;
     public static boolean climax,station,safe;
+    /** False when the server turned Memory abilities off; older servers send nothing, meaning on. */
+    public static boolean abilities=true;
     private static long serverTick,received;
     private static String run="";
     public static int discovery=-1;
@@ -39,6 +41,7 @@ public final class MemoryClient {
         }
         station=json.has("station")&&json.get("station").getAsBoolean();
         safe=json.has("safe")&&json.get("safe").getAsBoolean();
+        abilities=!json.has("abilities")||json.get("abilities").getAsBoolean();
         run=nextRun;build=next;climax=json.get("climax").getAsBoolean();
         serverTick=json.get("tick").getAsLong();received=System.nanoTime();
         if(ClientCompat.currentScreen(mc) instanceof MemoryScreen screen)screen.refresh();
@@ -53,7 +56,7 @@ public final class MemoryClient {
             if(build!=null)ClientCompat.setScreen(mc,new MemoryScreen());
         }
         for(int slot=0;slot<3;slot++)while(ModKeyMappings.MEMORY_SLOTS[slot].consumeClick())
-            if(ClientCompat.currentScreen(mc)==null&&build!=null)request(0,slot,0);
+            if(ClientCompat.currentScreen(mc)==null&&build!=null&&abilities)request(0,slot,0);
         if(build!=null&&System.nanoTime()-received>3_000_000_000L)build=null;
     }
 }

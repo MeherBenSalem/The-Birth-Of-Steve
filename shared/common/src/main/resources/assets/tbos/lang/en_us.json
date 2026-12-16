@@ -568,6 +568,7 @@
     "memory.tbos.tab.2": "Overwrite",
     "memory.tbos.equip": "Select an ability for slot %s",
     "memory.tbos.combat_locked": "Equip after the encounter clears",
+    "memory.tbos.abilities_disabled": "Memory abilities are turned off on this server. Passive Memories still drop and work.",
     "memory.tbos.choices": "Choose a memory",
     "memory.tbos.pending": "A memory awaits [%s]",
     "memory.tbos.extract": "Extract party",

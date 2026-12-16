@@ -31,6 +31,8 @@ public final class MemoryHud {
         var b=MemoryClient.build;var mc=Minecraft.getInstance();
         if(b==null||mc.player==null||ClientCompat.isHudHidden(mc))return;
         boolean visible=YesterglassClientConfig.ABILITY_HUD_VISIBLE.getAsBoolean();
+        // The server can turn Memory abilities off (memoryAbilities.enabled): no strip then.
+        boolean strip=visible&&MemoryClient.abilities;
         HudAnchor anchor=YesterglassClientConfig.ABILITY_HUD_ANCHOR.get();
         int x=stripX(g.guiWidth(),anchor,YesterglassClientConfig.ABILITY_HUD_OFFSET_X.getAsInt());
         int y=stripY(g.guiHeight(),anchor,YesterglassClientConfig.ABILITY_HUD_OFFSET_Y.getAsInt());
@@ -38,7 +40,7 @@ public final class MemoryHud {
         // above the hotbar wherever the strip has been moved, and shows even
         // when the strip is hidden.
         int defaultY=g.guiHeight()-DEFAULT_BOTTOM;
-        for(int i=0;visible&&i<3;i++) {
+        for(int i=0;strip&&i<3;i++) {
             int id=b.slots.get(i),left=x+i*48;
             long remaining=id<0?0:Math.max(0,b.ready.get(id)-MemoryClient.now());
             GreekGui.panel(g,id>=0&&remaining==0?GreekGui.CARD:GreekGui.DISABLED,left,y,44,29);

@@ -26,6 +26,13 @@ On NeoForge and Forge no other mod is required. On Fabric you also need **Fabric
 API**. Server owners can tune the dungeon in `config/tbos-common.json` and the 1.0
 Expeditions, Codex, Relics and parties in `config/tbos-expeditions.json`.
 
+To play without the Memory abilities (the R, G and V ability slots), set
+`memoryAbilities.enabled` to `false` in `config/tbos-common.json` and restart. Nothing
+offers or casts an ability then, the ability keys do nothing and the ability strip is
+hidden; passive Memories still drop and work. Set it on the server (or in your own
+file for single player); the default `true` keeps the abilities. To hide only the
+strip, use `abilityHud.visible` in `config/tbos-client.json`.
+
 ## Your first expedition
 
 The first time you join a world you are given the **Archivist's Journal** and a

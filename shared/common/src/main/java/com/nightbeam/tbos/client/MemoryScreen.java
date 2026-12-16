@@ -51,7 +51,7 @@ public final class MemoryScreen extends Screen {
         MemoryBuild b=MemoryClient.build;
         int hash=Objects.hash(b==null?0:b.slots,b==null?0:b.offers,b==null?0:b.draft,b==null?0:b.abilities,
             b==null?0:b.artifacts,b==null?0:b.enhanced,b!=null&&b.overwritten,b!=null&&b.continueVote,
-            MemoryClient.climax,MemoryClient.station,MemoryClient.safe,selectedSlot,page,artifact,debt,width,height,
+            MemoryClient.climax,MemoryClient.station,MemoryClient.safe,MemoryClient.abilities,selectedSlot,page,artifact,debt,width,height,
             com.nightbeam.tbos.client.rpg.RpgClient.rerollAvailable());
         if(hash==stateHash&&!children().isEmpty())return;
         stateHash=hash;clearWidgets();
@@ -67,7 +67,7 @@ public final class MemoryScreen extends Screen {
             action(x+i*(tabWidth+3),y+49,tabWidth,18,label,null,-1,page==i||(page==4&&i==1),true,()->page(value),null);
         }
         int body=y+72, row=Math.max(18,Math.min(28,(panelHeight()-146)/2));
-        if(b!=null&&page==0) {
+        if(b!=null&&page==0&&MemoryClient.abilities) {
             for(int i=0;i<3;i++) {
                 int slot=i,id=b.slots.get(i);
                 Component label=id<0?tr("memory.tbos.slot.empty"):MemoryClient.name(id);
@@ -123,6 +123,8 @@ public final class MemoryScreen extends Screen {
             MemoryIcons.draw(g,4,x+w/2-20,body+9,40);
             line(g,tr("memory.tbos.outside"),x+18,body+59,w-36,MemoryUi.TEXT);
             line(g,tr("memory.tbos.outside_hint"),x+18,body+75,w-36,MemoryUi.MUTED);
+        } else if(page==0&&!MemoryClient.abilities) {
+            line(g,tr("memory.tbos.abilities_disabled"),x+18,body+30,w-36,MemoryUi.TEXT);
         } else if(page==0) {
             line(g,tr(MemoryClient.safe?"memory.tbos.equip":"memory.tbos.combat_locked",selectedSlot+1),x+12,body+30,w-24,MemoryUi.MUTED);
         } else if(page==1&&b.artifacts==0) {

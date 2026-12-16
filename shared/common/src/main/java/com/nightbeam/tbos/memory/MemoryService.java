@@ -2,6 +2,7 @@ package com.nightbeam.tbos.memory;
 
 import com.google.gson.*;
 import com.mojang.serialization.JsonOps;
+import com.nightbeam.tbos.config.YesterglassConfig;
 import com.nightbeam.tbos.network.payload.MemorySnapshotPayload;
 import com.nightbeam.tbos.platform.Services;
 import com.nightbeam.tbos.run.*;
@@ -36,16 +37,17 @@ public final class MemoryService {
         boolean safe=MemorySockets.safe(p,run,room);
         switch(action) {
             case 0 -> {
-                if(first<0||first>=3)return;
+                if(!YesterglassConfig.memoryAbilitiesEnabled()||first<0||first>=3)return;
                 int ability=b.slots.get(first);
                 if(ability<0||b.ready.get(ability)>now)return;
                 if(MemoryCombat.cast(p,run,b,ability,now))
                     b.ready.set(ability,now+Math.round(MemoryAbility.values()[ability].cooldown*(b.debt==1?1.25:1)));
             }
             case 1 -> {
-                if(!safe||!b.equip(first,second))return;
+                if(!YesterglassConfig.memoryAbilitiesEnabled()||!safe||!b.equip(first,second))return;
             }
-            case 2 -> {if(!b.claim(first,second))return;}
+            // With Memory abilities off, only passive Memories (ids 6 and up) can be claimed.
+            case 2 -> {if((second<6&&!YesterglassConfig.memoryAbilitiesEnabled())||!b.claim(first,second))return;}
             case 3 -> {
                 if(!safe||b.trial.until()>now||b.overwritten||first<6||first>=18||!b.owns(first)||second<1||second>3
                     ||(b.enhanced&(1<<(first-6)))!=0||!MemorySockets.atStation(p,run,room))return;
@@ -95,8 +97,11 @@ public final class MemoryService {
                 if(p==null || !p.level().dimension().equals(ArchiveDimensions.FRACTURED_ARCHIVE)) {
                     MemoryCombat.forget(b.player);EFFECTS.remove(b.player);continue;
                 }
+                boolean abilitiesOn=YesterglassConfig.memoryAbilitiesEnabled();
+                // Abilities turned off since this offer was rolled: roll passive Memories in its place.
+                if(!abilitiesOn&&b.offers.stream().anyMatch(o->o<6)){b.offers.clear();save.setDirty();}
                 if(b.offers.isEmpty() && b.draft<b.earned) {
-                    boolean active=b.draft==1||b.draft==3||(b.draft>=5&&b.draft%4==1&&b.abilities!=63);
+                    boolean active=abilitiesOn&&(b.draft==1||b.draft==3||(b.draft>=5&&b.draft%4==1&&b.abilities!=63));
                     if(b.rareCredits>0) {
                         for(int id:new int[]{10,13,15})if(!b.owns(id))b.offers.add(id);
                         b.rareCredits--;
@@ -118,6 +123,7 @@ public final class MemoryService {
     public static void snapshot(ServerPlayer p,ArchiveRun run,MemoryBuild b,long now) {
         JsonObject json=new JsonObject();json.add("build",MemoryBuild.CODEC.encodeStart(JsonOps.INSTANCE,b).result().orElseThrow());
         json.addProperty("run",run.runId().toString());json.addProperty("tick",now);
+        json.addProperty("abilities",YesterglassConfig.memoryAbilitiesEnabled());
         int room=ArchiveRoomPlacer.roomContaining(run,p.blockPosition()).orElse(-1);
         json.addProperty("station",room>=0&&MemorySockets.atStation(p,run,room));
         json.addProperty("safe",room>=0&&MemorySockets.safe(p,run,room));

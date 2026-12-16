@@ -39,6 +39,20 @@ public final class YesterglassConfig {
             "Duration of a temporal transition in ticks (36-48 = 1.8-2.4 seconds).");
 
     static {
+        SCHEMA.push("memoryAbilities");
+    }
+
+    public static final ConfigValue.Bool MEMORY_ABILITIES_ENABLED = SCHEMA.define(
+            "enabled", true,
+            "Memory abilities (Echo Lance, Recall, Parallax Step, Resonant Guard, Reconstruct, Memory Well)."
+                    + " false turns them off for everyone: none are offered or can be cast, their keys do"
+                    + " nothing and the ability strip is hidden. Passive Memories still drop and work.");
+
+    static {
+        SCHEMA.pop();
+    }
+
+    static {
         SCHEMA.push("echoesOfThePastDungeon");
     }
 
@@ -180,6 +194,18 @@ public final class YesterglassConfig {
     /** Called once by each loader's entry point. */
     public static void load() {
         SCHEMA.load(Services.PLATFORM.configDir());
+    }
+
+    /**
+     * Whether Memory abilities are on. Defaults to true while the file has not been
+     * loaded, so GameTests and the standalone simulation keep the abilities.
+     */
+    public static boolean memoryAbilitiesEnabled() {
+        try {
+            return MEMORY_ABILITIES_ENABLED.get();
+        } catch (IllegalStateException notLoaded) {
+            return true;
+        }
     }
 
     public static ArchiveDungeonSettings dungeonSettings() {

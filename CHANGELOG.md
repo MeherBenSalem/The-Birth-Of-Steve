@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Config
+
+- Memory abilities can be turned off. In `config/tbos-common.json`, set
+  `memoryAbilities.enabled` to `false`: no abilities are offered or can be cast, the
+  ability keys do nothing and the ability strip is hidden. Passive Memories still drop.
+  The default, `true`, changes nothing. Restart after changing it.
+
 ## 1.0.3
 
 ### Fixes
